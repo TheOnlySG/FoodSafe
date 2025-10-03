@@ -4,6 +4,9 @@ import {
   Home,
   ListChecks,
   ShieldCheck,
+  BookUser,
+  HeartPulse,
+  Info
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,6 +46,7 @@ const ConfidenceBadge = ({ confidence }: { confidence: string }) => {
 export function AnalysisResults({ results }: AnalysisResultsProps) {
   const {
     likely_adulterants,
+    adulterant_profiles,
     safe_home_tests,
     lab_tests_recommended,
     confidence,
@@ -83,6 +87,45 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
             </p>
           )}
         </div>
+        
+        {adulterant_profiles && adulterant_profiles.length > 0 && (
+          <>
+          <Separator/>
+          <div className="space-y-4">
+              <h3 className="font-semibold flex items-center text-lg">
+                <BookUser className="mr-2 h-5 w-5 text-primary" />
+                Adulterant Profiles
+              </h3>
+              <Accordion type="single" collapsible className="w-full">
+              {adulterant_profiles.map((profile, index) => (
+                <AccordionItem value={`profile-${index}`} key={index}>
+                  <AccordionTrigger className="text-base">{profile.name}</AccordionTrigger>
+                  <AccordionContent className="space-y-4 pt-2">
+                    <div className="flex items-start gap-3">
+                      <Info className="h-4 w-4 mt-1 text-muted-foreground flex-shrink-0" />
+                      <div>
+                        <h4 className="font-medium text-sm mb-1">Description:</h4>
+                        <p className="text-muted-foreground text-sm">
+                            {profile.description}
+                        </p>
+                      </div>
+                    </div>
+                     <div className="flex items-start gap-3">
+                      <HeartPulse className="h-4 w-4 mt-1 text-destructive/80 flex-shrink-0" />
+                      <div>
+                        <h4 className="font-medium text-sm mb-1 text-destructive/80">Health Risk:</h4>
+                        <p className="text-muted-foreground text-sm">
+                            {profile.health_risk}
+                        </p>
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+          </>
+        )}
 
         <Separator />
 

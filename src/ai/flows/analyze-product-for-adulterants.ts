@@ -20,6 +20,11 @@ export type AnalyzeProductInput = z.infer<typeof AnalyzeProductInputSchema>;
 
 const AnalyzeProductOutputSchema = z.object({
   likely_adulterants: z.array(z.string()).describe('A short list of possible adulterants to check for.'),
+  adulterant_profiles: z.array(z.object({
+    name: z.string().describe('The name of the adulterant.'),
+    description: z.string().describe('A brief description of what the adulterant is and why it is used.'),
+    health_risk: z.string().describe('The potential health risks associated with consuming the adulterant.'),
+  })).describe('Profiles for each likely adulterant, including description and health risks.'),
   safe_home_tests: z
     .array(
       z.object({
@@ -55,6 +60,13 @@ Analyze and respond in strict JSON format only, no extra text. Keys in the JSON:
 
 {
   "likely_adulterants": ["short list of possible adulterants to check for"],
+  "adulterant_profiles": [
+    {
+      "name": "Name of adulterant",
+      "description": "What it is and why it's used as an adulterant.",
+      "health_risk": "Potential health risks."
+    }
+  ],
   "safe_home_tests": [
     {
       "test_name": "Name of the test",
@@ -71,6 +83,7 @@ Analyze and respond in strict JSON format only, no extra text. Keys in the JSON:
 
 Rules:
 - The "likely_adulterants" are things the user should test for, not a definitive analysis.
+- For each adulterant in "likely_adulterants", provide a profile in "adulterant_profiles".
 - Only give safe and commonly accepted home tests (like water test for honey, iodine starch test for milk, etc.).
 - For each test, provide a "test_name".
 - If no safe home test exists, leave safe_home_tests empty and recommend lab testing.

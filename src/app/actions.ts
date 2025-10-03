@@ -42,8 +42,9 @@ export async function analyzeProduct(
     };
   } catch (error) {
     console.error(error);
+    const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred during analysis. Please try again later.";
     return {
-      message: "An unexpected error occurred during analysis. Please try again later.",
+      message: errorMessage,
     };
   }
 }
