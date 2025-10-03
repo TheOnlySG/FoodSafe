@@ -12,7 +12,6 @@ import {z} from 'genkit';
 
 const AnalyzeProductInputSchema = z.object({
   product: z.string().describe('The name of the food product.'),
-  description: z.string().describe('A detailed description of the food product, including ingredients and appearance.'),
   image: z.string().optional().describe(
     "An optional photo of the food product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
   ),
@@ -24,6 +23,7 @@ const AnalyzeProductOutputSchema = z.object({
   safe_home_tests: z
     .array(
       z.object({
+        test_name: z.string().describe('The name of the test.'),
         materials: z.array(z.string()).describe('List of safe household items needed for the test.'),
         steps: z.array(z.string()).describe('Step-by-step instructions for conducting the home test.'),
         what_positive_looks_like: z.string().describe('A short description of what a positive result looks like.'),
@@ -55,6 +55,7 @@ Analyze and respond in strict JSON format only, no extra text. Keys in the JSON:
   "likely_adulterants": ["short list of possible adulterants"],
   "safe_home_tests": [
     {
+      "test_name": "Name of the test",
       "materials": ["list of safe household items"],
       "steps": ["step 1", "step 2", "step 3"],
       "what_positive_looks_like": "short description"
@@ -68,6 +69,7 @@ Analyze and respond in strict JSON format only, no extra text. Keys in the JSON:
 
 Rules:
 - Only give safe and commonly accepted home tests (like water test for honey, iodine starch test for milk, etc.).
+- For each test, provide a "test_name".
 - If no safe test exists, leave 
   safe_home_tests empty and recommend lab testing.
 - Keep responses short, simple, and actionable.
@@ -75,7 +77,6 @@ Rules:
 - Never suggest unsafe methods (like burning food, toxic chemicals).
 
 Product: {{{product}}}
-Description: {{{description}}}
 {{#if image}}
 Image: {{media url=image}}
 {{/if}}
@@ -93,4 +94,3 @@ const analyzeProductForAdulterantsFlow = ai.defineFlow(
     return output!;
   }
 );
-

@@ -3,11 +3,10 @@
 import { useState, useRef, ChangeEvent, useEffect } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import Image from "next/image";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Upload, X, Loader2, Sparkles, TestTube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Card,
   CardContent,
@@ -18,6 +17,14 @@ import {
 import { analyzeProduct, FormState } from "@/app/actions";
 import type { AnalyzeProductOutput } from "@/ai/flows/analyze-product-for-adulterants";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 type FormProps = {
   setResults: (results: AnalyzeProductOutput | null) => void;
@@ -38,16 +45,25 @@ function SubmitButton() {
           Analyzing...
         </>
       ) : (
-        "Analyze Product"
+        <>
+          <TestTube className="mr-2 h-4 w-4" />
+          Analyze Product
+        </>
       )}
     </Button>
   );
 }
 
+const productOptions = ["Milk", "Paneer", "Oil"];
+
 export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
   const [state, formAction] = useFormState(analyzeProduct, initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageValue, setImageValue] = useState<string>("");
+  const [product, setProduct] = useState<string>("");
+  const [customProduct, setCustomProduct] = useState<string>("");
+  const [showCustomProductInput, setShowCustomProductInput] = useState(false);
+
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
@@ -89,6 +105,9 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
         setIsLoading(false);
         formRef.current?.reset();
         removeImage();
+        setProduct("");
+        setCustomProduct("");
+        setShowCustomProductInput(false);
     } else if (state.message && state.message !== 'success') {
         toast({
             variant: "destructive",
@@ -103,40 +122,80 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
     setIsLoading(true);
     setResults(null);
     formData.set("image", imageValue);
+    const finalProduct = showCustomProductInput ? customProduct : product;
+    formData.set("product", finalProduct);
+
+    if (!finalProduct) {
+        toast({
+            variant: "destructive",
+            title: "Product not selected",
+            description: "Please select a product or enter a custom one.",
+        });
+        setIsLoading(false);
+        return;
+    }
+    
     formAction(formData);
   };
+  
+  const handleProductChange = (value: string) => {
+    setProduct(value);
+    setShowCustomProductInput(false);
+  }
 
   return (
     <Card className="w-full">
       <CardHeader>
         <CardTitle>Check Your Food</CardTitle>
         <CardDescription>
-          Enter product details to check for common adulterants.
+          Select a product to check for common adulterants.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form ref={formRef} action={wrappedAction} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="product">Product Name</Label>
-            <Input
-              id="product"
-              name="product"
-              placeholder="e.g., Honey, Milk, Turmeric Powder"
-            />
+             <Select value={product} onValueChange={handleProductChange}>
+              <SelectTrigger id="product">
+                <SelectValue placeholder="Select a product..." />
+              </SelectTrigger>
+              <SelectContent>
+                {productOptions.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+              </SelectContent>
+            </Select>
+
+            <Button 
+                variant="outline" 
+                className={cn(
+                    "w-full mt-2 transition-all",
+                    showCustomProductInput && "ring-2 ring-primary"
+                )} 
+                onClick={(e) => {
+                    e.preventDefault();
+                    setShowCustomProductInput(!showCustomProductInput);
+                    setProduct("");
+                }}
+            >
+                <Sparkles className="mr-2 h-4 w-4 text-primary" />
+                Other (AI Powered)
+            </Button>
+            
+            {showCustomProductInput && (
+                <div className="pt-2">
+                    <Input
+                        name="custom-product"
+                        placeholder="Enter product name (e.g., Coffee Powder)"
+                        value={customProduct}
+                        onChange={(e) => setCustomProduct(e.target.value)}
+                        className="mt-2"
+                    />
+                </div>
+            )}
             {state.fieldErrors?.product && <p className="text-sm font-medium text-destructive">{state.fieldErrors.product}</p>}
           </div>
+
           <div className="space-y-2">
-            <Label htmlFor="description">Product Description</Label>
-            <Textarea
-              id="description"
-              name="description"
-              placeholder="Describe the product's appearance, texture, smell, and any other relevant details."
-              rows={4}
-            />
-            {state.fieldErrors?.description && <p className="text-sm font-medium text-destructive">{state.fieldErrors.description}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label>Product Image (Optional)</Label>
+            <Label>Product Image <span className="text-muted-foreground text-xs">(still in development phase)</span></Label>
             <Input
               id="image-upload"
               name="image-file"
@@ -147,7 +206,7 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
             />
             <Label
               htmlFor="image-upload"
-              className="relative flex items-center justify-center w-full h-32 border-2 border-dashed rounded-md cursor-pointer hover:bg-muted"
+              className="relative flex items-center justify-center w-full h-32 border-2 border-dashed rounded-md cursor-pointer hover:bg-muted/50"
             >
               {imagePreview ? (
                 <>
@@ -174,6 +233,7 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
                 <div className="text-center text-muted-foreground">
                   <Upload className="mx-auto h-8 w-8" />
                   <p className="text-sm mt-2">Click to upload an image</p>
+                  <p className="text-xs">Max 4MB</p>
                 </div>
               )}
             </Label>

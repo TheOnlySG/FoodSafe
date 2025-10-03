@@ -28,29 +28,16 @@ type AnalysisResultsProps = {
 };
 
 const ConfidenceBadge = ({ confidence }: { confidence: string }) => {
-  const variant =
-    confidence === "High"
-      ? "destructive"
-      : confidence === "Medium"
-      ? "secondary"
-      : "default";
-  
-  const text =
-    confidence === "High"
-      ? "High Confidence"
-      : confidence === "Medium"
-      ? "Medium Confidence"
-      : "Low Confidence";
-
   const colorClass = 
     confidence === "High"
-        ? "bg-destructive/10 text-destructive border-destructive/20"
+        ? "bg-red-500/10 text-red-400 border-red-500/20"
         : confidence === "Medium"
-        ? "bg-secondary text-secondary-foreground border-border"
-        : "bg-primary/10 text-primary border-primary/20";
+        ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
+        : "bg-green-500/10 text-green-400 border-green-500/20";
 
+  const text = `Confidence: ${confidence}`;
 
-  return <Badge className={`border ${colorClass}`}>{text}</Badge>;
+  return <Badge className={`border text-xs ${colorClass}`}>{text}</Badge>;
 };
 
 export function AnalysisResults({ results }: AnalysisResultsProps) {
@@ -64,11 +51,11 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
   } = results;
 
   return (
-    <Card className="w-full">
+    <Card className="w-full animate-fade-in">
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle>Analysis Report</CardTitle>
+            <CardTitle className="text-2xl">Analysis Report</CardTitle>
             <CardDescription>
               Based on the information provided.
             </CardDescription>
@@ -78,14 +65,14 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <h3 className="font-semibold flex items-center">
+          <h3 className="font-semibold flex items-center text-lg">
             <AlertCircle className="mr-2 h-5 w-5 text-destructive" />
             Likely Adulterants
           </h3>
           {likely_adulterants.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {likely_adulterants.map((adulterant) => (
-                <Badge key={adulterant} variant="outline">
+                <Badge key={adulterant} variant="destructive">
                   {adulterant}
                 </Badge>
               ))}
@@ -100,15 +87,15 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
         <Separator />
 
         <div className="space-y-4">
-          <h3 className="font-semibold flex items-center">
-            <Home className="mr-2 h-5 w-5 text-accent-foreground" />
+          <h3 className="font-semibold flex items-center text-lg">
+            <Home className="mr-2 h-5 w-5 text-primary" />
             Safe Home Tests
           </h3>
           {safe_home_tests.length > 0 ? (
             <Accordion type="single" collapsible className="w-full">
               {safe_home_tests.map((test, index) => (
                 <AccordionItem value={`item-${index}`} key={index}>
-                  <AccordionTrigger>Test for {likely_adulterants[index] || `Adulterant ${index+1}`}</AccordionTrigger>
+                  <AccordionTrigger className="text-base">{test.test_name}</AccordionTrigger>
                   <AccordionContent className="space-y-4 pt-2">
                     <div>
                       <h4 className="font-medium text-sm mb-1">Materials Needed:</h4>
@@ -147,7 +134,7 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
         <Separator />
 
         <div className="space-y-3">
-          <h3 className="font-semibold flex items-center">
+          <h3 className="font-semibold flex items-center text-lg">
             <FlaskConical className="mr-2 h-5 w-5 text-primary" />
             Recommended Lab Tests
           </h3>
@@ -167,7 +154,7 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
         <Separator />
 
         <div className="space-y-3">
-          <h3 className="font-semibold flex items-center">
+          <h3 className="font-semibold flex items-center text-lg">
             <ListChecks className="mr-2 h-5 w-5 text-primary" />
             Recommended Next Steps
           </h3>
@@ -184,7 +171,7 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
           )}
         </div>
         
-        <Alert>
+        <Alert variant="destructive" className="bg-destructive/10">
           <ShieldCheck className="h-4 w-4" />
           <AlertTitle>Disclaimer</AlertTitle>
           <AlertDescription>

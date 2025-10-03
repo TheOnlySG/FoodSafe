@@ -6,7 +6,6 @@ import type { AnalyzeProductOutput } from "@/ai/flows/analyze-product-for-adulte
 
 const formSchema = z.object({
   product: z.string().min(2, { message: "Product name must be at least 2 characters."}),
-  description: z.string().min(10, { message: "Description must be at least 10 characters." }),
   image: z.string().optional(),
 });
 
@@ -25,7 +24,6 @@ export async function analyzeProduct(
 ): Promise<FormState> {
   const validatedFields = formSchema.safeParse({
     product: formData.get("product"),
-    description: formData.get("description"),
     image: formData.get("image"),
   });
 

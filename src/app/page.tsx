@@ -9,6 +9,7 @@ import { LoadingSkeleton } from "@/components/loading-skeleton";
 import type { AnalyzeProductOutput } from "@/ai/flows/analyze-product-for-adulterants";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
+import { TestTube } from "lucide-react";
 
 export default function Home() {
   const [results, setResults] = useState<AnalyzeProductOutput | null>(null);
@@ -38,8 +39,8 @@ export default function Home() {
               priority
             />
           )}
-          <div className="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-center p-4">
-            <h2 className="text-3xl md:text-5xl font-bold text-white">
+          <div className="absolute inset-0 bg-black/50 flex flex-col justify-center items-center text-center p-4">
+            <h2 className="text-3xl md:text-5xl font-bold text-white drop-shadow-md">
               Your AI-Powered Food Safety Partner
             </h2>
             <p className="mt-2 text-lg text-white/90 max-w-2xl">
@@ -57,12 +58,12 @@ export default function Home() {
             {isLoading && <LoadingSkeleton />}
             {!isLoading && results && <AnalysisResults results={results} />}
             {!isLoading && !results && (
-              <Card className="w-full h-full flex flex-col justify-center items-center min-h-[400px]">
+              <Card className="w-full h-full flex flex-col justify-center items-center min-h-[400px] border-dashed">
                 <CardContent className="text-center">
                   <div className="p-4 bg-muted rounded-full inline-block mb-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                    <TestTube className="w-10 h-10 text-muted-foreground" />
                   </div>
-                  <h3 className="text-lg font-semibold">
+                  <h3 className="text-xl font-semibold">
                     Analysis report will appear here
                   </h3>
                   <p className="text-muted-foreground mt-1">
