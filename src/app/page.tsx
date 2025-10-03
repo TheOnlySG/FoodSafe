@@ -9,12 +9,22 @@ import { LoadingSkeleton } from "@/components/loading-skeleton";
 import type { AnalyzeProductOutput } from "@/ai/flows/analyze-product-for-adulterants";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent } from "@/components/ui/card";
-import { TestTube } from "lucide-react";
+import { TestTube, RefreshCw } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const [results, setResults] = useState<AnalyzeProductOutput | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const heroImage = PlaceHolderImages.find((p) => p.id === "hero-image");
+
+  const showForm = !results && !isLoading;
+  const showResults = results && !isLoading;
+  const showInitialPlaceholder = !results && !isLoading;
+
+  const handleNewTest = () => {
+    setResults(null);
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -51,27 +61,81 @@ export default function Home() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-2">
-            <FoodSafeForm setResults={setResults} setIsLoading={setIsLoading} />
-          </div>
-          <div className="lg:col-span-3">
-            {isLoading && <LoadingSkeleton />}
-            {!isLoading && results && <AnalysisResults results={results} />}
-            {!isLoading && !results && (
-              <Card className="w-full h-full flex flex-col justify-center items-center min-h-[400px] border-dashed">
-                <CardContent className="text-center">
-                  <div className="p-4 bg-muted rounded-full inline-block mb-4">
-                    <TestTube className="w-10 h-10 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-xl font-semibold">
-                    Analysis report will appear here
-                  </h3>
-                  <p className="text-muted-foreground mt-1">
-                    Fill out the form to get started.
-                  </p>
-                </CardContent>
-              </Card>
+          <AnimatePresence mode="wait">
+            {showForm && (
+              <motion.div
+                key="form"
+                className="lg:col-span-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={{ duration: 0.3 }}
+              >
+                <FoodSafeForm
+                  setResults={setResults}
+                  setIsLoading={setIsLoading}
+                />
+              </motion.div>
             )}
+          </AnimatePresence>
+
+          <div
+            className={
+              showResults || isLoading
+                ? "lg:col-span-5"
+                : "lg:col-span-3"
+            }
+          >
+            <AnimatePresence mode="wait">
+              {isLoading && (
+                <motion.div
+                  key="loading"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                >
+                  <LoadingSkeleton />
+                </motion.div>
+              )}
+              {showResults && (
+                <motion.div
+                  key="results"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <AnalysisResults results={results!} />
+                  <div className="text-center mt-8">
+                    <Button onClick={handleNewTest}>
+                      <RefreshCw className="mr-2 h-4 w-4" />
+                      Start New Test
+                    </Button>
+                  </div>
+                </motion.div>
+              )}
+              {showInitialPlaceholder && (
+                <motion.div
+                  key="placeholder"
+                  className="h-full"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  <Card className="w-full h-full flex flex-col justify-center items-center min-h-[400px] border-dashed">
+                    <CardContent className="text-center">
+                      <div className="p-4 bg-muted rounded-full inline-block mb-4">
+                        <TestTube className="w-10 h-10 text-muted-foreground" />
+                      </div>
+                      <h3 className="text-xl font-semibold">
+                        Analysis report will appear here
+                      </h3>
+                      <p className="text-muted-foreground mt-1">
+                        Fill out the form to get started.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </main>
