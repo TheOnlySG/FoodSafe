@@ -143,8 +143,7 @@ export default function Home() {
       <footer className="py-6 mt-12 border-t">
         <div className="container mx-auto text-center text-sm text-muted-foreground">
           <p>
-            &copy; {new Date().getFullYear()} FoodSafe Assistant. All rights
-            reserved.
+            &copy; {new Date().getFullYear()} FoodSafe Assistant. Developed by Spandan Ghodke.
           </p>
           <p className="mt-1">
             This tool provides suggestions and is not a substitute for
