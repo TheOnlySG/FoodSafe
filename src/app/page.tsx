@@ -126,7 +126,7 @@ export default function Home() {
                         <TestTube className="w-10 h-10 text-muted-foreground" />
                       </div>
                       <h3 className="text-xl font-semibold">
-                        Analysis report will appear here
+                        Home Testing Guide will appear here
                       </h3>
                       <p className="text-muted-foreground mt-1">
                         Fill out the form to get started.
@@ -143,7 +143,16 @@ export default function Home() {
       <footer className="py-6 mt-12 border-t">
         <div className="container mx-auto text-center text-sm text-muted-foreground">
           <p>
-            &copy; {new Date().getFullYear()} FoodSafe Assistant. Developed by Spandan Ghodke.
+            &copy; {new Date().getFullYear()} FoodSafe Assistant. Developed by{" "}
+            <a
+              href="http://www.linkedin.com/in/spandan-ghodke-7636ba32b"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-primary"
+            >
+              Spandan Ghodke
+            </a>
+            .
           </p>
           <p className="mt-1">
             This tool provides suggestions and is not a substitute for
