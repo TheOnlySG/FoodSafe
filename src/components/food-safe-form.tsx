@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, ChangeEvent, useEffect, useActionState } from "react";
+import { useState, useRef, ChangeEvent, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import { Upload, X, Loader2, Sparkles, TestTube } from "lucide-react";
@@ -31,10 +31,6 @@ type FormProps = {
   setIsLoading: (isLoading: boolean) => void;
 };
 
-const initialState: FormState = {
-  message: "",
-};
-
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
@@ -57,14 +53,13 @@ function SubmitButton() {
 const productOptions = ["Milk", "Paneer", "Oil"];
 
 export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
-  const [state, formAction] = useActionState(analyzeProduct, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageValue, setImageValue] = useState<string>("");
   const [product, setProduct] = useState<string>("");
   const [customProduct, setCustomProduct] = useState<string>("");
   const [showCustomProductInput, setShowCustomProductInput] = useState(false);
 
-  const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -98,27 +93,13 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
       fileInput.value = "";
     }
   };
+  
+  const handleProductChange = (value: string) => {
+    setProduct(value);
+    setShowCustomProductInput(false);
+  }
 
-  useEffect(() => {
-    if (state.message === 'success' && state.data) {
-        setResults(state.data);
-        setIsLoading(false);
-        formRef.current?.reset();
-        removeImage();
-        setProduct("");
-        setCustomProduct("");
-        setShowCustomProductInput(false);
-    } else if (state.message && state.message !== 'success') {
-        toast({
-            variant: "destructive",
-            title: "An error occurred",
-            description: state.message,
-        })
-        setIsLoading(false);
-    }
-  }, [state, setResults, setIsLoading, toast]);
-
-  const wrappedAction = (formData: FormData) => {
+  const formAction = async (formData: FormData) => {
     setIsLoading(true);
     setResults(null);
     formData.set("image", imageValue);
@@ -134,14 +115,25 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
         setIsLoading(false);
         return;
     }
-    
-    formAction(formData);
+
+    const result = await analyzeProduct({ message: '' }, formData);
+
+    if (result.message === 'success' && result.data) {
+        setResults(result.data);
+        formRef.current?.reset();
+        removeImage();
+        setProduct("");
+        setCustomProduct("");
+        setShowCustomProductInput(false);
+    } else if (result.message && result.message !== 'success') {
+        toast({
+            variant: "destructive",
+            title: "An error occurred",
+            description: result.message,
+        })
+    }
+    setIsLoading(false);
   };
-  
-  const handleProductChange = (value: string) => {
-    setProduct(value);
-    setShowCustomProductInput(false);
-  }
 
   return (
     <Card className="w-full">
@@ -152,7 +144,7 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form ref={formRef} action={wrappedAction} className="space-y-6">
+        <form ref={formRef} action={formAction} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="product">Product Name</Label>
              <Select value={product} onValueChange={handleProductChange}>
@@ -191,7 +183,6 @@ export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
                     />
                 </div>
             )}
-            {state.fieldErrors?.product && <p className="text-sm font-medium text-destructive">{state.fieldErrors.product}</p>}
           </div>
 
           <div className="space-y-2">
