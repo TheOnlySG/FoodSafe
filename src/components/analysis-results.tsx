@@ -35,7 +35,7 @@ const ConfidenceBadge = ({ confidence }: { confidence: string }) => {
         ? "bg-yellow-500/10 text-yellow-400 border-yellow-500/20"
         : "bg-green-500/10 text-green-400 border-green-500/20";
 
-  const text = `Confidence: ${confidence}`;
+  const text = `Suggestion Confidence: ${confidence}`;
 
   return <Badge className={`border text-xs ${colorClass}`}>{text}</Badge>;
 };
@@ -55,9 +55,9 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>
-            <CardTitle className="text-2xl">Analysis Report</CardTitle>
+            <CardTitle className="text-2xl">Home Testing Guide</CardTitle>
             <CardDescription>
-              Based on the information provided.
+              A guide to help you test for common adulterants at home.
             </CardDescription>
           </div>
           <ConfidenceBadge confidence={confidence} />
@@ -66,20 +66,20 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
       <CardContent className="space-y-6">
         <div className="space-y-3">
           <h3 className="font-semibold flex items-center text-lg">
-            <AlertCircle className="mr-2 h-5 w-5 text-destructive" />
-            Likely Adulterants
+            <AlertCircle className="mr-2 h-5 w-5 text-yellow-400" />
+            Potential Adulterants to Check For
           </h3>
           {likely_adulterants.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {likely_adulterants.map((adulterant) => (
-                <Badge key={adulterant} variant="destructive">
+                <Badge key={adulterant} variant="secondary">
                   {adulterant}
                 </Badge>
               ))}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No likely adulterants identified.
+              No common adulterants were identified for this product type.
             </p>
           )}
         </div>
@@ -114,7 +114,7 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
                       </ol>
                     </div>
                     <div>
-                        <h4 className="font-medium text-sm mb-1">Positive Result:</h4>
+                        <h4 className="font-medium text-sm mb-1">What a Positive Result Looks Like:</h4>
                         <p className="text-muted-foreground text-sm">
                             {test.what_positive_looks_like}
                         </p>
@@ -136,7 +136,7 @@ export function AnalysisResults({ results }: AnalysisResultsProps) {
         <div className="space-y-3">
           <h3 className="font-semibold flex items-center text-lg">
             <FlaskConical className="mr-2 h-5 w-5 text-primary" />
-            Recommended Lab Tests
+            Professional Lab Tests to Consider
           </h3>
           {lab_tests_recommended.length > 0 ? (
             <ul className="list-disc list-inside text-muted-foreground text-sm space-y-1">

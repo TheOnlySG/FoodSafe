@@ -19,7 +19,7 @@ const AnalyzeProductInputSchema = z.object({
 export type AnalyzeProductInput = z.infer<typeof AnalyzeProductInputSchema>;
 
 const AnalyzeProductOutputSchema = z.object({
-  likely_adulterants: z.array(z.string()).describe('A short list of possible adulterants.'),
+  likely_adulterants: z.array(z.string()).describe('A short list of possible adulterants to check for.'),
   safe_home_tests: z
     .array(
       z.object({
@@ -47,33 +47,35 @@ const prompt = ai.definePrompt({
   name: 'analyzeProductForAdulterantsPrompt',
   input: {schema: AnalyzeProductInputSchema},
   output: {schema: AnalyzeProductOutputSchema},
-  prompt: `You are an expert Food Safety Assistant. Your task is to analyze the provided food product information and suggest potential adulterants, safe home tests, and lab tests.
+  prompt: `You are an expert Food Safety Assistant. Your task is to provide information on how a user can test for potential adulterants in a food product at home.
+
+You are NOT determining if the food is adulterated. You are providing a guide on HOW TO TEST for it.
 
 Analyze and respond in strict JSON format only, no extra text. Keys in the JSON:
 
 {
-  "likely_adulterants": ["short list of possible adulterants"],
+  "likely_adulterants": ["short list of possible adulterants to check for"],
   "safe_home_tests": [
     {
       "test_name": "Name of the test",
       "materials": ["list of safe household items"],
       "steps": ["step 1", "step 2", "step 3"],
-      "what_positive_looks_like": "short description"
+      "what_positive_looks_like": "short description of a positive result"
     }
   ],
-  "lab_tests_recommended": ["short list of advanced lab tests"],
+  "lab_tests_recommended": ["short list of advanced lab tests to consider"],
   "confidence": "High/Medium/Low",
   "action_steps": ["list of what user should do next"],
-  "disclaimer": "short safety text recommending lab testing and FDA/FSSAI contact"
+  "disclaimer": "short safety text recommending lab testing and FDA/FSSAI contact for definitive results"
 }
 
 Rules:
+- The "likely_adulterants" are things the user should test for, not a definitive analysis.
 - Only give safe and commonly accepted home tests (like water test for honey, iodine starch test for milk, etc.).
 - For each test, provide a "test_name".
-- If no safe test exists, leave 
-  safe_home_tests empty and recommend lab testing.
+- If no safe home test exists, leave safe_home_tests empty and recommend lab testing.
 - Keep responses short, simple, and actionable.
-- If unsure or not confident, set "confidence": "Low" and advise contacting authorities.
+- The "confidence" score refers to the confidence in the recommended tests, not in whether the food is adulterated.
 - Never suggest unsafe methods (like burning food, toxic chemicals).
 
 Product: {{{product}}}
