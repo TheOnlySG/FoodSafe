@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "Abstract background image representing food safety analysis",
+      "imageUrl": "https://images.unsplash.com/photo-1605350635929-0d66113e4536?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxzY2llbmNlJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzU5Mzk4NTM0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "science abstract"
+    }
+  ]
 }

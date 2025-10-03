@@ -1,0 +1,96 @@
+'use server';
+/**
+ * @fileOverview Analyzes a food product description and image (optionally) to suggest potential adulterants, safe home tests, and lab tests.
+ *
+ * - analyzeProductForAdulterants - A function that handles the analysis of a food product for potential adulterants.
+ * - AnalyzeProductInput - The input type for the analyzeProductForAdulterants function.
+ * - AnalyzeProductOutput - The return type for the analyzeProductForAdulterants function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const AnalyzeProductInputSchema = z.object({
+  product: z.string().describe('The name of the food product.'),
+  description: z.string().describe('A detailed description of the food product, including ingredients and appearance.'),
+  image: z.string().optional().describe(
+    "An optional photo of the food product, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+  ),
+});
+export type AnalyzeProductInput = z.infer<typeof AnalyzeProductInputSchema>;
+
+const AnalyzeProductOutputSchema = z.object({
+  likely_adulterants: z.array(z.string()).describe('A short list of possible adulterants.'),
+  safe_home_tests: z
+    .array(
+      z.object({
+        materials: z.array(z.string()).describe('List of safe household items needed for the test.'),
+        steps: z.array(z.string()).describe('Step-by-step instructions for conducting the home test.'),
+        what_positive_looks_like: z.string().describe('A short description of what a positive result looks like.'),
+      })
+    )
+    .describe('A list of safe, commonly accepted home tests to check for adulterants.'),
+  lab_tests_recommended: z.array(z.string()).describe('A short list of advanced lab tests recommended for detailed analysis.'),
+  confidence: z.enum(['High', 'Medium', 'Low']).describe('The confidence level of the analysis.'),
+  action_steps: z.array(z.string()).describe('A list of actionable steps the user should take next.'),
+  disclaimer: z
+    .string()
+    .describe('A short safety text recommending lab testing and contacting relevant authorities like FDA/FSSAI.'),
+});
+export type AnalyzeProductOutput = z.infer<typeof AnalyzeProductOutputSchema>;
+
+export async function analyzeProductForAdulterants(input: AnalyzeProductInput): Promise<AnalyzeProductOutput> {
+  return analyzeProductForAdulterantsFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'analyzeProductForAdulterantsPrompt',
+  input: {schema: AnalyzeProductInputSchema},
+  output: {schema: AnalyzeProductOutputSchema},
+  prompt: `You are an expert Food Safety Assistant. Your task is to analyze the provided food product information and suggest potential adulterants, safe home tests, and lab tests.
+
+Analyze and respond in strict JSON format only, no extra text. Keys in the JSON:
+
+{
+  "likely_adulterants": ["short list of possible adulterants"],
+  "safe_home_tests": [
+    {
+      "materials": ["list of safe household items"],
+      "steps": ["step 1", "step 2", "step 3"],
+      "what_positive_looks_like": "short description"
+    }
+  ],
+  "lab_tests_recommended": ["short list of advanced lab tests"],
+  "confidence": "High/Medium/Low",
+  "action_steps": ["list of what user should do next"],
+  "disclaimer": "short safety text recommending lab testing and FDA/FSSAI contact"
+}
+
+Rules:
+- Only give safe and commonly accepted home tests (like water test for honey, iodine starch test for milk, etc.).
+- If no safe test exists, leave 
+  safe_home_tests empty and recommend lab testing.
+- Keep responses short, simple, and actionable.
+- If unsure or not confident, set "confidence": "Low" and advise contacting authorities.
+- Never suggest unsafe methods (like burning food, toxic chemicals).
+
+Product: {{{product}}}
+Description: {{{description}}}
+{{#if image}}
+Image: {{media url=image}}
+{{/if}}
+`,
+});
+
+const analyzeProductForAdulterantsFlow = ai.defineFlow(
+  {
+    name: 'analyzeProductForAdulterantsFlow',
+    inputSchema: AnalyzeProductInputSchema,
+    outputSchema: AnalyzeProductOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);
+
