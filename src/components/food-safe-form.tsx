@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, ChangeEvent, useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useRef, ChangeEvent, useEffect, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import Image from "next/image";
 import { Upload, X, Loader2, Sparkles, TestTube } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ function SubmitButton() {
 const productOptions = ["Milk", "Paneer", "Oil"];
 
 export function FoodSafeForm({ setResults, setIsLoading }: FormProps) {
-  const [state, formAction] = useFormState(analyzeProduct, initialState);
+  const [state, formAction] = useActionState(analyzeProduct, initialState);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageValue, setImageValue] = useState<string>("");
   const [product, setProduct] = useState<string>("");
